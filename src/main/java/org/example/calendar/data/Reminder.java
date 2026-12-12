@@ -47,4 +47,15 @@ public class Reminder {
 
     /** Текущее значение для формы изменения. */
     public ReminderOption getChoice() { return choice; }
+
+    /** Плановая дата и время. */
+    public LocalDateTime getDueAt() { return dueAt; }
+
+    /** Проверяет статус и включительную границу срока. */
+    public boolean isDue(LocalDateTime now) {
+        return status == Status.PENDING && !dueAt.isAfter(now);
+    }
+
+    /** Завершает доставку в транзакции создания уведомления. */
+    public void markSent() { status = Status.SENT; }
 }

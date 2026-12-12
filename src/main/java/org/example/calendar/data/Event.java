@@ -48,4 +48,6 @@ public class Event {
     public LocalDateTime getStartsAt() { return startsAt; }
     /** Время окончания, если указано. */
     public LocalDateTime getEndsAt() { return endsAt; }
+    /** Адресат напоминания. */
+    public Account getOwner() { return owner; }
 }
