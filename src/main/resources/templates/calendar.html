@@ -14,6 +14,21 @@
         <a th:href="@{/}" aria-label="На главную" class="home-link">
             <span th:replace="~{register :: brand}"></span>
         </a>
+        <div class="inbox" th:attr="data-token=${_csrf.token},data-header=${_csrf.headerName},data-url=@{/notifications}">
+            <button type="button" class="subtle" id="inbox-button" aria-expanded="false" aria-controls="panel">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 10a7 7 0 0 1 14 0q0 5 2 7H3q2-2 2-7m5 10q2 2 4 0M12 1v2"/>
+                </svg>
+                Уведомления <span id="unread" hidden></span>
+            </button>
+            <section id="panel" aria-label="Уведомления" hidden>
+                <h2>Уведомления</h2>
+                <div id="messages">Загрузка…</div>
+            </section>
+            <div aria-live="polite" role="status"><p id="toast" hidden></p></div>
+        </div>
+        <script defer th:src="@{/notifications.js}"></script>
         <span class="account" th:text="${login}"></span>
         <form method="post" th:action="@{/logout}">
             <button type="submit" class="subtle">
