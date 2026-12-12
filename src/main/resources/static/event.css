@@ -44,3 +44,5 @@
     .schedule input { padding-inline: .5rem; }
     .form-actions > * { flex: 1; }
 }
+.event-card .remove { background: transparent; padding: .3rem; color: var(--error); }
+.event-card .remove:hover { background: #fff0f4; }

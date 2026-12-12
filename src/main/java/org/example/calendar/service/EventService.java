@@ -52,6 +52,14 @@ public class EventService {
         events.flush();
     }
 
+    /** Удаляет событие владельца и возвращает его дату для навигации. */
+    public LocalDate delete(long id, String login) {
+        Event event = owned(id, login);
+        events.delete(event);
+        events.flush();
+        return event.getStartsAt().toLocalDate();
+    }
+
     /** Сведения для сетки и списка на выделенный день. */
     public record Agenda(Map<LocalDate, Long> counts, List<Event> selected) {}
 

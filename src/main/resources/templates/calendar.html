@@ -75,6 +75,10 @@
             <p th:if="${!#strings.isEmpty(event.description)}" th:text="${event.description}"></p>
             <div class="actions">
                 <a th:href="@{/events/{id}/edit(id=${event.id})}">Изменить</a>
+                <form method="post" th:action="@{/events/{id}/delete(id=${event.id})}"
+                      onsubmit="return confirm('Удалить событие? Вернуть его будет нельзя.')">
+                    <button class="remove" type="submit">Удалить</button>
+                </form>
             </div>
         </article>
         <div class="empty-day" th:if="${events.isEmpty()}">

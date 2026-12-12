@@ -48,6 +48,12 @@ public class EventController {
         return "event";
     }
 
+    /** После удаления оставляет пользователя на том же дне. */
+    @PostMapping("/{id}/delete")
+    String delete(@PathVariable long id, Principal principal) {
+        return "redirect:/?date=" + service.delete(id, principal.getName());
+    }
+
     /** Проверяет последовательность времени и возвращает к выбранному дню. */
     @PostMapping({"", "/{id}"})
     String save(@Valid @ModelAttribute("form") EventForm form, BindingResult errors,
