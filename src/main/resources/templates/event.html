@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Новое событие · Календарь с напоминаниями</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="stylesheet" th:href="@{/calendar.css}">
+    <link rel="stylesheet" th:href="@{/event.css}">
+</head>
+<body>
+<header th:replace="~{calendar :: header}"></header>
+<main class="container event-editor">
+    <h1>Новое событие</h1>
+    <form method="post" class="event-form" th:action="@{/events}" th:object="${form}">
+        <p class="notice error" role="alert" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+        <div class="field">
+            <label for="title">Название</label>
+            <input th:field="*{title}" type="text" required maxlength="120" placeholder="Например, встреча с друзьями"
+                   aria-describedby="title-error" th:attr="aria-invalid=${#fields.hasErrors('title')}">
+            <small class="error" id="title-error" th:errors="*{title}"></small>
+        </div>
+        <div class="schedule">
+            <div class="field">
+                <label for="date">Дата</label>
+                <input id="date" name="date" type="date" th:value="*{date?.toString()}" required
+                       aria-describedby="date-error" th:attr="aria-invalid=${#fields.hasErrors('date')}">
+                <small class="error" id="date-error" th:errors="*{date}"></small>
+            </div>
+            <div class="field">
+                <label for="start">Начало</label>
+                <input id="start" name="start" type="time" th:value="*{start?.toString()}" required
+                       aria-describedby="start-error" th:attr="aria-invalid=${#fields.hasErrors('start')}">
+                <small class="error" id="start-error" th:errors="*{start}"></small>
+            </div>
+            <div class="field">
+                <label for="end">Окончание</label>
+                <input id="end" name="end" type="time" th:value="*{end?.toString()}"
+                       aria-describedby="end-hint end-error" th:attr="aria-invalid=${#fields.hasErrors('end')}">
+                <small class="error" id="end-error" th:errors="*{end}"></small>
+            </div>
+            <p id="end-hint">Укажите время окончания в тот же день или оставьте поле пустым.</p>
+            <p class="time-zone">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+                     stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="10" cy="10" r="8"/><path d="M10 5v5l3 2"/>
+                </svg>
+                <span th:text="${zone == 'Asia/Yekaterinburg' ? 'Екатеринбург (UTC+5)' : zone}"></span>
+            </p>
+        </div>
+        <div class="field">
+            <label for="description">Описание <span>по желанию</span></label>
+            <textarea th:field="*{description}" rows="4" maxlength="2000"
+                      aria-describedby="description-error" th:attr="aria-invalid=${#fields.hasErrors('description')}"></textarea>
+            <small class="error" id="description-error" th:errors="*{description}"></small>
+        </div>
+        <div class="form-actions">
+            <button type="submit">Сохранить</button>
+            <a class="subtle" th:href="${form.date == null} ? @{/} : @{/(date=${form.date.toString()})}">Отмена</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

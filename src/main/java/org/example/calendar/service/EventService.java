@@ -1,0 +1,41 @@
+package org.example.calendar.service;
+
+import org.example.calendar.data.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDate;
+import java.util.*;
+import java.util.stream.Collectors;
+
+/** Сохранение и выборка событий текущего пользователя. */
+@Service
+@Transactional
+public class EventService {
+    private final EventRepository events;
+    private final AccountRepository accounts;
+
+    /** Принимает репозитории календаря. */
+    public EventService(EventRepository events, AccountRepository accounts) {
+        this.events = events;
+        this.accounts = accounts;
+    }
+
+    /** Создаёт событие для вошедшего пользователя. */
+    public void create(String login, EventForm form) {
+        Account owner = accounts.findByLogin(login).orElseThrow();
+        events.save(new Event(owner, form.getTitle().strip(), form.getDescription(), form.getDate().atTime(form.getStart()),
+                form.getEnd() == null ? null : form.getDate().atTime(form.getEnd())));
+    }
+
+    /** Сведения для сетки и списка на выделенный день. */
+    public record Agenda(Map<LocalDate, Long> counts, List<Event> selected) {}
+
+    /** Одним запросом загружает все видимые недели, включая части соседних месяцев. */
+    @Transactional(readOnly = true)
+    public Agenda agenda(String login, LocalDate from, LocalDate until, LocalDate selected) {
+        var visible = events.findByOwnerLoginAndStartsAtGreaterThanEqualAndStartsAtLessThanOrderByStartsAtAscIdAsc(
+                login, from.atStartOfDay(), until.atStartOfDay());
+        var counts = visible.stream().collect(Collectors.groupingBy(e -> e.getStartsAt().toLocalDate(), Collectors.counting()));
+        return new Agenda(counts, visible.stream().filter(e -> e.getStartsAt().toLocalDate().equals(selected)).toList());
+    }
+}

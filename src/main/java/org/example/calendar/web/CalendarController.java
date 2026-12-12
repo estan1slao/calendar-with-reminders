@@ -4,6 +4,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.example.calendar.service.EventService;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -19,9 +20,11 @@ public class CalendarController {
     /** Русская локаль для названий месяцев независимо от настроек сервера. */
     private static final Locale RU = Locale.forLanguageTag("ru");
     private final Clock clock;
+    private final EventService events;
 
     /** Использует единые часы с планировщиком. */
-    public CalendarController(Clock clock) {
+    public CalendarController(Clock clock, EventService events) {
+        this.events = events;
         this.clock = clock;
     }
 
@@ -50,7 +53,9 @@ public class CalendarController {
         model.addAttribute("previous", month.minusMonths(1));
         model.addAttribute("next", month.plusMonths(1));
         model.addAttribute("weeks", weeks);
-        model.addAttribute("counts", Map.of());
+        var agenda = events.agenda(principal.getName(), first, after, selected);
+        model.addAttribute("counts", agenda.counts());
+        model.addAttribute("events", agenda.selected());
         return "calendar";
     }
 }

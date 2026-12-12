@@ -6,6 +6,7 @@
     <title th:text="|${monthTitle} · Календарь с напоминаниями|">Календарь с напоминаниями</title>
     <link rel="stylesheet" th:href="@{/style.css}">
     <link rel="stylesheet" th:href="@{/calendar.css}">
+    <link rel="stylesheet" th:href="@{/event.css}">
 </head>
 <body>
 <header class="site-header" th:fragment="header">
@@ -67,7 +68,13 @@
     </section>
     <section class="agenda" aria-labelledby="day-title">
         <h2 id="day-title" th:text="${dayTitle}"></h2>
-        <div class="empty-day">
+        <a class="button" th:href="@{/events/new(date=${selected.toString()})}">＋ Добавить событие</a>
+        <article class="event-card" th:each="event : ${events}">
+            <time th:text="${#temporals.format(event.startsAt, 'HH:mm') + (event.endsAt == null ? '' : ' — ' + #temporals.format(event.endsAt, 'HH:mm'))}"></time>
+            <h3 th:text="${event.title}"></h3>
+            <p th:if="${!#strings.isEmpty(event.description)}" th:text="${event.description}"></p>
+        </article>
+        <div class="empty-day" th:if="${events.isEmpty()}">
             <svg width="180" height="146" viewBox="0 0 180 146" fill="none" aria-hidden="true">
                 <circle cx="90" cy="72" r="67" fill="#e1defe"/>
                 <ellipse cx="92" cy="124" rx="64" ry="6" fill="#c6c1ee"/>
