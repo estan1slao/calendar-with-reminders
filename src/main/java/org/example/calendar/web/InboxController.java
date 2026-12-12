@@ -5,6 +5,9 @@ import org.springframework.web.bind.annotation.*;
 import java.security.Principal;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 /** Запросы панели уведомлений без перезагрузки календаря. */
 @RestController
@@ -19,8 +22,11 @@ public class InboxController {
 
     /** История текущего пользователя в формате JSON. */
     @GetMapping
-    List<InboxService.Item> list(Principal principal) {
-        return service.list(principal.getName());
+    ResponseEntity<List<InboxService.Item>> list(Principal principal) {
+        String login = principal.getName();
+        return ResponseEntity.ok()
+                .header("X-Calendar-User", URLEncoder.encode(login, StandardCharsets.UTF_8))
+                .body(service.list(login));
     }
 
     /** Подтверждает прочтение без перехода на новую страницу. */

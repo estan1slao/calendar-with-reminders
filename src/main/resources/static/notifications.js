@@ -8,6 +8,7 @@ const panel = document.querySelector('#panel');
 const messages = document.querySelector('#messages');
 const count = document.querySelector('#unread');
 const toast = document.querySelector('#toast');
+const owner = document.querySelector('.account').textContent;
 let previous;
 let timer;
 let hideToast;
@@ -77,9 +78,11 @@ async function refresh() {
     try {
         const response = await fetch(url, {cache: 'no-store', signal: AbortSignal.timeout(9000)});
         if (current !== revision) return;
-        if (response.status === 401) {
-            messages.textContent = 'Сеанс завершён. Войдите снова.';
-            count.hidden = true;
+        if (response.status === 401 || (response.ok &&
+                decodeURIComponent(response.headers.get('X-Calendar-User')) !== owner)) {
+            ++revision;
+            window.location.replace('/');
+
             return;
         }
         if (!response.ok) throw new Error();
