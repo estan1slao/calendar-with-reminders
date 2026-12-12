@@ -1,23 +1,24 @@
 package org.example.calendar;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import org.junit.jupiter.api.BeforeEach;
-import static org.assertj.core.api.Assertions.assertThat;
-
 /** Создание событий, выборка по дню и обязательные поля. */
 class EventTest extends WebTest {
+    /** Регистрирует владельца и второго пользователя. */
     @BeforeEach
     void accounts() throws Exception {
         register("anna", "a@example.org", "пароль123");
         register("ivan", "i@example.org", "пароль123");
     }
 
+    /** Проверяет дату, изоляцию и экранирование разметки в описании. */
     @Test
     void onlyOwnerSeesEventOnChosenDate() throws Exception {
         mvc.perform(get("/events/new?date=2030-01-03").with(user("anna")))
@@ -36,6 +37,7 @@ class EventTest extends WebTest {
                 .andExpect(content().string(not(containsString("Лекция"))));
     }
 
+    /** Позволяет создать событие без описания и окончания. */
     @Test
     void acceptsMinimalFields() throws Exception {
         mvc.perform(post("/events").with(user("anna")).with(csrf())
@@ -44,6 +46,7 @@ class EventTest extends WebTest {
         assertThat(db.queryForObject("select count(*) from events where ends_at is null", Integer.class)).isOne();
     }
 
+    /** Отклоняет пустые поля, неверную дату и обратный интервал. */
     @Test
     void rejectsBlankMissingInvalidAndReversedFields() throws Exception {
         mvc.perform(post("/events").with(user("anna")).with(csrf()).param("title", " "))

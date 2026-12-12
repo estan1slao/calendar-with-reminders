@@ -1,15 +1,16 @@
 package org.example.calendar;
 
+import java.time.*;
 import org.example.calendar.service.DeliveryService;
 import org.junit.jupiter.api.Test;
 import org.springframework.scheduling.annotation.Scheduled;
-import java.time.*;
 
-import static org.mockito.Mockito.*;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.*;
 
 /** Проверяет передачу локального времени планировщиком без ожидания таймера. */
 class SchedulerTest {
+    /** Сверяет частоту и часовой пояс на фиксированном времени. */
     @Test
     void checksAtLeastEveryMinuteUsingCalendarClock() throws Exception {
         var clock = Clock.fixed(Instant.parse("2030-01-01T22:00:00Z"), ZoneId.of("Asia/Yekaterinburg"));

@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** Проверка календарной сетки, переходов по месяцам и неверной даты. */
 class CalendarTest extends WebTest {
+    /** Проверяет високосный февраль и переходы по соседним месяцам. */
     @Test
     void leapFebruaryAndAdjacentMonths() throws Exception {
         register("anna", "a@example.org", "пароль123");
@@ -21,6 +22,7 @@ class CalendarTest extends WebTest {
                 .andExpect(content().string(containsString("Событий нет")));
     }
 
+    /** Отклоняет 29 февраля невисокосного года. */
     @Test
     void invalidDateReturnsBadRequest() throws Exception {
         mvc.perform(get("/?date=2027-02-29").with(user("anna"))).andExpect(status().isBadRequest());

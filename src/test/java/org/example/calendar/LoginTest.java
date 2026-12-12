@@ -1,17 +1,17 @@
 package org.example.calendar;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpSession;
 
 import static org.hamcrest.Matchers.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.*;
-import org.springframework.mock.web.MockHttpSession;
-
 /** Проверка входа, выхода, защиты личной страницы и CSRF. */
 class LoginTest extends WebTest {
+    /** Проверяет перенаправление гостя и запрет запросов без токена. */
     @Test
     void guestCannotViewCalendar() throws Exception {
         mvc.perform(get("/")).andExpect(redirectedUrlPattern("**/login"));
@@ -19,6 +19,7 @@ class LoginTest extends WebTest {
         mvc.perform(post("/register")).andExpect(status().isForbidden());
     }
 
+    /** Выполняет вход и завершает полученный сеанс. */
     @Test
     void validLoginCreatesSessionAndLogoutEndsIt() throws Exception {
         register("Ирина", "ira@example.org", "пароль123");
@@ -30,6 +31,7 @@ class LoginTest extends WebTest {
                 .andExpect(unauthenticated()).andExpect(redirectedUrl("/login?logout"));
     }
 
+    /** Проверяет отказ и русское сообщение при ошибке пароля. */
     @Test
     void wrongPasswordDoesNotGrantAccess() throws Exception {
         register("Ирина", "ira@example.org", "пароль123");

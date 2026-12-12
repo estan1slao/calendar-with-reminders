@@ -7,9 +7,9 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-
 /** Подключение панели уведомлений на обеих личных страницах. */
 class LiveTest extends WebTest {
+    /** Проверяет подключение панели и скрипта на личных страницах. */
     @Test
     void pagesLoadAutomaticUpdates() throws Exception {
         register("anna", "a@example.org", "пароль123");

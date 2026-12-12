@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** Проверка страниц, на которые направляют регистрация и выход. */
 class LoginMessageTest extends WebTest {
+    /** Проверяет доступность сообщений после регистрации и выхода. */
     @Test
     void publicMessagesDoNotRequireLogin() throws Exception {
         mvc.perform(get("/login?registered")).andExpect(status().isOk())

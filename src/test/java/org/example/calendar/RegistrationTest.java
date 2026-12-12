@@ -1,17 +1,17 @@
 package org.example.calendar;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import static org.assertj.core.api.Assertions.assertThat;
-
 /** Проверка регистрации и ограничений уникальности. */
 class RegistrationTest extends WebTest {
+    /** Сверяет пароль с сохранённым хешем. */
     @Test
     void createsAccountWithHashAndRegistrationTime() throws Exception {
         mvc.perform(get("/register")).andExpect(status().isOk())
@@ -21,6 +21,7 @@ class RegistrationTest extends WebTest {
         assertThat(new BCryptPasswordEncoder().matches("пароль123", hash)).isTrue();
     }
 
+    /** Проверяет уникальность логина и почты без учёта регистра. */
     @Test
     void rejectsDuplicateLoginOrEmailIgnoringCase() throws Exception {
         register("Ирина", "ira@example.org", "пароль123");
@@ -29,6 +30,7 @@ class RegistrationTest extends WebTest {
         assertThat(db.queryForObject("select count(*) from accounts", Integer.class)).isOne();
     }
 
+    /** Проверяет ошибочные поля и ограничение длины пароля в байтах. */
     @Test
     void rejectsInvalidInputAndNeverEchoesPassword() throws Exception {
         register(" ", "почта", "123xyz").andExpect(model().attributeHasFieldErrors("form", "login", "email", "password"))

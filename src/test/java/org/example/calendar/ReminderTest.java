@@ -1,21 +1,20 @@
 package org.example.calendar;
 
+import java.time.LocalDateTime;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import org.junit.jupiter.api.BeforeEach;
-import static org.assertj.core.api.Assertions.assertThat;
-
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-import java.time.LocalDateTime;
-
 /** Правила расчёта времени и замены единственного напоминания. */
 class ReminderTest extends OwnerTest {
+    /** Сравнивает все интервалы с ожидаемыми датами на границе года. */
     @ParameterizedTest
     @CsvSource({"AT_START,0", "FIVE,5", "FIFTEEN,15", "HOUR,60", "DAY,1440"})
     void calculatesAllOffsets(String choice, int minutes) throws Exception {
@@ -26,6 +25,7 @@ class ReminderTest extends OwnerTest {
                 .isEqualTo(LocalDateTime.parse("2030-01-01T00:02").minusMinutes(minutes));
     }
 
+    /** Защищает от подстановки произвольного интервала. */
     @Test
     void rejectsUnknownChoice() throws Exception {
         mvc.perform(post("/events").with(user("anna")).with(csrf())
@@ -33,6 +33,7 @@ class ReminderTest extends OwnerTest {
                         .param("reminder", "NEVER_HEARD_OF")).andExpect(model().attributeHasFieldErrors("form", "reminder"));
     }
 
+    /** Проверяет смену интервала, отключение и удаление напоминания. */
     @Test
     void replaceCancelAndDelete() throws Exception {
         change("HOUR");

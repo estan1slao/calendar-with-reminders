@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** Проверка навигации у границ поддерживаемого диапазона. */
 class YearLimitTest extends WebTest {
+    /** Проверяет границы календаря с первого по последний год. */
     @Test
     void noLinksOutsideSupportedYears() throws Exception {
         mvc.perform(get("/?date=0001-01-01").with(user("anna")))

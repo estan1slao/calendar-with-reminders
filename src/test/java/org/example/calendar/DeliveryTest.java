@@ -1,24 +1,22 @@
 package org.example.calendar;
 
+import java.time.LocalDateTime;
+import org.example.calendar.service.DeliveryService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
-import static org.hamcrest.Matchers.*;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
-import org.junit.jupiter.api.BeforeEach;
-import static org.assertj.core.api.Assertions.assertThat;
-
-import org.example.calendar.service.DeliveryService;
-import org.springframework.beans.factory.annotation.Autowired;
-import java.time.LocalDateTime;
 
 /** Проверка границы времени, повторных запусков и отмены расписания. */
 class DeliveryTest extends OwnerTest {
     @Autowired DeliveryService delivery;
     final LocalDateTime due = LocalDateTime.parse("2030-01-03T15:25");
 
+    /** Повторное включение того же срока не дублирует уведомление. */
     @Test
     void createsOnceAtDeadlineEvenAfterReopening() throws Exception {
         reschedule("FIVE");
@@ -36,6 +34,7 @@ class DeliveryTest extends OwnerTest {
         assertThat(db.queryForObject("select status from reminders", String.class)).isEqualTo("SENT");
     }
 
+    /** Проверяет перенос, восстановление после простоя и удаление истории события. */
     @Test
     void skipsSupersededTimeAndCatchesUpAfterDowntime() throws Exception {
         reschedule("FIVE");

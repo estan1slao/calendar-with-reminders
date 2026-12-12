@@ -1,33 +1,16 @@
 package org.example.calendar;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpSession;
 
 import static org.hamcrest.Matchers.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import org.junit.jupiter.api.BeforeEach;
-import static org.assertj.core.api.Assertions.assertThat;
-
-import org.example.calendar.service.DeliveryService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.mock.web.MockHttpSession;
-import java.time.LocalDateTime;
-
 /** Непрочитанные уведомления переживают выход и видны только адресату. */
-class InboxTest extends OwnerTest {
-    @Autowired DeliveryService delivery;
-
-    /** Доставляет напоминание Анны. */
-    @BeforeEach
-    void notifyOwner() throws Exception {
-        mvc.perform(post("/events/{id}", id).with(user("anna")).with(csrf())
-                .param("title", "Урок").param("date", "2030-01-03").param("start", "15:30")
-                .param("reminder", "AT_START"));
-        delivery.deliverDue(LocalDateTime.parse("2030-01-03T15:30"));
-    }
-
+class InboxTest extends NotifiedUserTest {
+    /** Проверяет сохранность непрочитанных сообщений и изоляцию списка. */
     @Test
     void survivesLogoutAndNewLogin() throws Exception {
         var session = signIn();

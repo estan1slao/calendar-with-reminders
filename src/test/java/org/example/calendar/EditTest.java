@@ -1,17 +1,17 @@
 package org.example.calendar;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import org.junit.jupiter.api.BeforeEach;
-import static org.assertj.core.api.Assertions.assertThat;
-
 /** Смена даты и защита от подстановки чужого идентификатора. */
 class EditTest extends OwnerTest {
+    /** Перенос сохраняет идентификатор события. */
     @Test
     void ownerCanMoveAndRename() throws Exception {
         mvc.perform(get("/events/{id}/edit", id).with(user("anna")))
@@ -23,6 +23,7 @@ class EditTest extends OwnerTest {
         assertThat(db.queryForObject("select id from events", Long.class)).isEqualTo(id);
     }
 
+    /** Чужая запись недоступна по прямой ссылке и при отправке формы. */
     @Test
     void strangerCannotReadOrChange() throws Exception {
         mvc.perform(get("/events/{id}/edit", id).with(user("ivan"))).andExpect(status().isNotFound());

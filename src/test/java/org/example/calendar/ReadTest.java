@@ -1,18 +1,16 @@
 package org.example.calendar;
 
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 
-import static org.hamcrest.Matchers.*;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-
-import static org.assertj.core.api.Assertions.assertThat;
-import java.time.LocalDateTime;
-
 /** Изменение прочитанности не должно срабатывать от чужого имени. */
-class ReadTest extends InboxTest {
+class ReadTest extends NotifiedUserTest {
+    /** Проверяет права и неизменность первой отметки о прочтении. */
     @Test
     void readIsPrivateAndIdempotent() throws Exception {
         long notification = db.queryForObject("select id from notifications", Long.class);
