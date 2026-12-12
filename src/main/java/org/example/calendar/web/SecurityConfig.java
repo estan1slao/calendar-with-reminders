@@ -1,6 +1,9 @@
 package org.example.calendar.web;
 
+import org.example.calendar.data.AccountRepository;
 import org.springframework.context.annotation.*;
+import org.springframework.security.core.userdetails.*;
+import java.util.Locale;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -15,11 +18,23 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    /** Разрешает гостям только регистрацию и статические ресурсы. */
+    /** Загружает учётную запись без учёта регистра введённого логина. */
+    @Bean
+    UserDetailsService users(AccountRepository accounts) {
+        return name -> accounts.findByLogin(name.strip().toLowerCase(Locale.ROOT))
+                .map(account -> User.withUsername(account.getLogin())
+                        .password(account.getPasswordHash()).roles("USER").build())
+                .orElseThrow(() -> new UsernameNotFoundException("Пользователь не найден"));
+    }
+
+    /** Закрывает личные страницы и использует защищённый POST для выхода. */
     @Bean
     SecurityFilterChain access(HttpSecurity http) throws Exception {
         return http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/register", "/style.css", "/error").permitAll()
-                .anyRequest().authenticated()).build();
+                .anyRequest().authenticated())
+                .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/", true).permitAll())
+                .logout(logout -> logout.logoutSuccessUrl("/login?logout"))
+                .build();
     }
 }

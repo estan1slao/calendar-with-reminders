@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вход · Календарь с напоминаниями</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="auth">
+<header th:replace="~{register :: cover}"></header>
+<main class="auth-main">
+    <form class="auth-form" method="post" th:action="@{/login}">
+        <h1>Вход в календарь</h1>
+        <p th:if="${param.registered}" class="notice">Аккаунт создан. Войдите в календарь.</p>
+        <p th:if="${param.logout}" class="notice">Вы вышли из аккаунта.</p>
+        <p th:if="${param.error}" class="notice error" role="alert">Неверный логин или пароль</p>
+        <div class="field">
+            <label for="username">Логин</label>
+            <input id="username" name="username" autocomplete="username" required maxlength="32">
+        </div>
+        <div class="field">
+            <label for="password">Пароль</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit">Войти</button>
+        <p class="auth-switch">Впервые здесь? <a th:href="@{/register}">Зарегистрироваться</a></p>
+    </form>
+</main>
+</body>
+</html>
