@@ -40,4 +40,13 @@ public class Notification {
         this.createdAt = now;
         this.message = event.getTitle() + " · " + event.getStartsAt().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"));
     }
+
+    /** Идентификатор для отметки о прочтении. */
+    public Long getId() { return id; }
+    /** Текст для списка. */
+    public String getMessage() { return message; }
+    /** Время доставки. */
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    /** Прочитано ли сообщение. */
+    public boolean isRead() { return readAt != null; }
 }
