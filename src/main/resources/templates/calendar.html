@@ -47,12 +47,12 @@
             <h1 id="month-title" th:text="${monthTitle}"></h1>
             <nav aria-label="Переход по календарю">
                 <a class="subtle" th:href="@{/}">Сегодня</a>
-                <a class="subtle arrow" th:href="@{/(date=${previous.toString()})}" aria-label="Предыдущий месяц">
+                <a class="subtle arrow" th:if="${previous.year > 0}" th:href="@{/(date=${previous.toString()})}" aria-label="Предыдущий месяц">
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                         <path d="m12 5-5 5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                     </svg>
                 </a>
-                <a class="subtle arrow" th:href="@{/(date=${next.toString()})}" aria-label="Следующий месяц">
+                <a class="subtle arrow" th:if="${next.year <= 9999}" th:href="@{/(date=${next.toString()})}" aria-label="Следующий месяц">
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                         <path d="m8 5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                     </svg>
@@ -70,7 +70,7 @@
             <tr th:each="week : ${weeks}">
                 <td th:each="day : ${week}" th:classappend="${day.month != selected.month} ? 'outside'"
                     th:with="count=${counts != null ? counts[day] : null}">
-                    <a th:href="@{/(date=${day.toString()})}" th:classappend="${day == selected} ? 'selected'"
+                    <a th:if="${day.year > 0 and day.year <= 9999}" th:href="@{/(date=${day.toString()})}" th:classappend="${day == selected} ? 'selected'"
                        th:attr="aria-current=${day == today} ? 'date'"
                        th:aria-label="${#temporals.format(day, 'dd.MM.yyyy') + (day == selected ? ', выбрано' : '') + (count != null ? ', событий ' + count : '')}">
                         <span class="day-number" th:text="${day.dayOfMonth}"></span>
