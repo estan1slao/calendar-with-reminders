@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Новое событие · Календарь с напоминаниями</title>
+    <title th:text="${id == null ? 'Новое событие' : 'Изменить событие'} + ' · Календарь'">Новое событие · Календарь с напоминаниями</title>
     <link rel="stylesheet" th:href="@{/style.css}">
     <link rel="stylesheet" th:href="@{/calendar.css}">
     <link rel="stylesheet" th:href="@{/event.css}">
@@ -11,8 +11,8 @@
 <body>
 <header th:replace="~{calendar :: header}"></header>
 <main class="container event-editor">
-    <h1>Новое событие</h1>
-    <form method="post" class="event-form" th:action="@{/events}" th:object="${form}">
+    <h1 th:text="${id == null ? 'Новое событие' : 'Изменить событие'}">Новое событие</h1>
+    <form method="post" class="event-form" th:action="${id == null} ? @{/events} : @{/events/{id}(id=${id})}" th:object="${form}">
         <p class="notice error" role="alert" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
         <div class="field">
             <label for="title">Название</label>

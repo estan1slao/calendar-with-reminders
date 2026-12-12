@@ -40,9 +40,19 @@ public class EventController {
         return "event";
     }
 
+    /** Открывает событие пользователя для изменения. */
+    @GetMapping("/{id}/edit")
+    String edit(@PathVariable long id, Principal principal, Model model) {
+        model.addAttribute("id", id);
+        model.addAttribute("form", service.edit(id, principal.getName()));
+        return "event";
+    }
+
     /** Проверяет последовательность времени и возвращает к выбранному дню. */
-    @PostMapping
-    String save(@Valid @ModelAttribute("form") EventForm form, BindingResult errors, Principal principal) {
+    @PostMapping({"", "/{id}"})
+    String save(@Valid @ModelAttribute("form") EventForm form, BindingResult errors,
+                @PathVariable(required = false) Long id, Principal principal, Model model) {
+        model.addAttribute("id", id);
         if (form.getStart() != null && form.getEnd() != null && !form.getEnd().isAfter(form.getStart())) {
             errors.rejectValue("end", "order", "Окончание должно быть позже начала");
         }
@@ -52,7 +62,11 @@ public class EventController {
         if (errors.hasErrors()) {
             return "event";
         }
-        service.create(principal.getName(), form);
+        if (id == null) {
+            service.create(principal.getName(), form);
+        } else {
+            service.update(id, principal.getName(), form);
+        }
         return "redirect:/?date=" + form.getDate();
     }
 }

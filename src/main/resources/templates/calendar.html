@@ -73,6 +73,9 @@
             <time th:text="${#temporals.format(event.startsAt, 'HH:mm') + (event.endsAt == null ? '' : ' — ' + #temporals.format(event.endsAt, 'HH:mm'))}"></time>
             <h3 th:text="${event.title}"></h3>
             <p th:if="${!#strings.isEmpty(event.description)}" th:text="${event.description}"></p>
+            <div class="actions">
+                <a th:href="@{/events/{id}/edit(id=${event.id})}">Изменить</a>
+            </div>
         </article>
         <div class="empty-day" th:if="${events.isEmpty()}">
             <svg width="180" height="146" viewBox="0 0 180 146" fill="none" aria-hidden="true">

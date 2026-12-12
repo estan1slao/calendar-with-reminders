@@ -27,6 +27,31 @@ public class EventService {
                 form.getEnd() == null ? null : form.getDate().atTime(form.getEnd())));
     }
 
+    /** Находит запись владельца, не раскрывая существование чужих событий. */
+    private Event owned(long id, String login) {
+        return events.findByIdAndOwnerLogin(id, login).orElseThrow(MissingEntryException::new);
+    }
+
+    /** Заполняет форму текущими данными события. */
+    public EventForm edit(long id, String login) {
+        Event event = owned(id, login);
+        EventForm form = new EventForm();
+        form.setDate(event.getStartsAt().toLocalDate());
+        form.setStart(event.getStartsAt().toLocalTime());
+        form.setEnd(event.getEndsAt() == null ? null : event.getEndsAt().toLocalTime());
+        form.setTitle(event.getTitle());
+        form.setDescription(event.getDescription());
+        return form;
+    }
+
+    /** Обновляет только разрешённые поля своего события. */
+    public void update(long id, String login, EventForm form) {
+        Event event = owned(id, login);
+        event.change(form.getTitle().strip(), form.getDescription(), form.getDate().atTime(form.getStart()),
+                form.getEnd() == null ? null : form.getDate().atTime(form.getEnd()));
+        events.flush();
+    }
+
     /** Сведения для сетки и списка на выделенный день. */
     public record Agenda(Map<LocalDate, Long> counts, List<Event> selected) {}
 

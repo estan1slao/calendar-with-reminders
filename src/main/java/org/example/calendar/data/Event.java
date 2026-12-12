@@ -27,6 +27,11 @@ public class Event {
     /** Создаёт событие у указанного владельца. */
     public Event(Account owner, String title, String description, LocalDateTime start, LocalDateTime end) {
         this.owner = owner;
+        change(title, description, start, end);
+    }
+
+    /** Изменяет данные без переназначения владельца. */
+    public void change(String title, String description, LocalDateTime start, LocalDateTime end) {
         this.title = title;
         this.description = description;
         this.startsAt = start;
