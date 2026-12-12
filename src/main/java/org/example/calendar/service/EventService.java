@@ -14,8 +14,11 @@ public class EventService {
     private final EventRepository events;
     private final AccountRepository accounts;
 
+    private final ReminderRepository reminders;
+
     /** Принимает репозитории календаря. */
-    public EventService(EventRepository events, AccountRepository accounts) {
+    public EventService(EventRepository events, AccountRepository accounts, ReminderRepository reminders) {
+        this.reminders = reminders;
         this.events = events;
         this.accounts = accounts;
     }
@@ -23,8 +26,22 @@ public class EventService {
     /** Создаёт событие для вошедшего пользователя. */
     public void create(String login, EventForm form) {
         Account owner = accounts.findByLogin(login).orElseThrow();
-        events.save(new Event(owner, form.getTitle().strip(), form.getDescription(), form.getDate().atTime(form.getStart()),
+        Event event = events.save(new Event(owner, form.getTitle().strip(), form.getDescription(), form.getDate().atTime(form.getStart()),
                 form.getEnd() == null ? null : form.getDate().atTime(form.getEnd())));
+        schedule(event, form.getReminder());
+    }
+
+    /** Изменяет существующую запись вместо накопления устаревших задач. */
+    private void schedule(Event event, ReminderOption choice) {
+        var current = reminders.findByEventId(event.getId());
+        if (choice == ReminderOption.NONE) {
+            current.ifPresent(reminders::delete);
+        } else {
+            Reminder reminder = current.orElseGet(() -> new Reminder(event));
+            reminder.schedule(choice);
+            reminders.save(reminder);
+        }
+        reminders.flush();
     }
 
     /** Находит запись владельца, не раскрывая существование чужих событий. */
@@ -41,6 +58,7 @@ public class EventService {
         form.setEnd(event.getEndsAt() == null ? null : event.getEndsAt().toLocalTime());
         form.setTitle(event.getTitle());
         form.setDescription(event.getDescription());
+        reminders.findByEventId(id).ifPresent(r -> form.setReminder(r.getChoice()));
         return form;
     }
 
@@ -49,12 +67,14 @@ public class EventService {
         Event event = owned(id, login);
         event.change(form.getTitle().strip(), form.getDescription(), form.getDate().atTime(form.getStart()),
                 form.getEnd() == null ? null : form.getDate().atTime(form.getEnd()));
+        schedule(event, form.getReminder());
         events.flush();
     }
 
     /** Удаляет событие владельца и возвращает его дату для навигации. */
     public LocalDate delete(long id, String login) {
         Event event = owned(id, login);
+        reminders.findByEventId(id).ifPresent(reminders::delete);
         events.delete(event);
         events.flush();
         return event.getStartsAt().toLocalDate();

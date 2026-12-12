@@ -1,6 +1,7 @@
 package org.example.calendar.web;
 
 import jakarta.validation.Valid;
+import org.example.calendar.data.ReminderOption;
 import org.example.calendar.service.*;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
@@ -28,6 +29,7 @@ public class EventController {
     @ModelAttribute
     void context(Principal principal, Model model) {
         model.addAttribute("login", principal.getName());
+        model.addAttribute("options", ReminderOption.values());
         model.addAttribute("zone", clock.getZone().getId());
     }
 

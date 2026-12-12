@@ -3,6 +3,7 @@ package org.example.calendar.service;
 import jakarta.validation.constraints.*;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.*;
+import org.example.calendar.data.ReminderOption;
 
 /** Изменяемая форма сохраняет корректно заполненные поля при ошибках преобразования дат. */
 public class EventForm {
@@ -19,6 +20,14 @@ public class EventForm {
     private LocalTime start;
     @DateTimeFormat(iso = DateTimeFormat.ISO.TIME)
     private LocalTime end;
+
+    @NotNull(message = "Выберите вариант напоминания")
+    private ReminderOption reminder = ReminderOption.NONE;
+
+    /** Вариант напоминания для текущего события. */
+    public ReminderOption getReminder() { return reminder; }
+    /** Принимает выбранный интервал. */
+    public void setReminder(ReminderOption reminder) { this.reminder = reminder; }
 
     /** Название для отображения в форме. */
     public String getTitle() { return title; }
