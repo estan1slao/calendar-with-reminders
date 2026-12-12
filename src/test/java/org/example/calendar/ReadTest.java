@@ -1,0 +1,30 @@
+package org.example.calendar;
+
+import org.junit.jupiter.api.Test;
+
+import static org.hamcrest.Matchers.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+
+import static org.assertj.core.api.Assertions.assertThat;
+import java.time.LocalDateTime;
+
+/** Изменение прочитанности не должно срабатывать от чужого имени. */
+class ReadTest extends InboxTest {
+    @Test
+    void readIsPrivateAndIdempotent() throws Exception {
+        long notification = db.queryForObject("select id from notifications", Long.class);
+        var url = "/notifications/" + notification + "/read";
+        mvc.perform(post(url).with(user("ivan")).with(csrf())).andExpect(status().isNotFound());
+        mvc.perform(post(url).with(user("anna"))).andExpect(status().isForbidden());
+        mvc.perform(get("/notifications").with(user("anna"))).andExpect(jsonPath("$[0].read").value(false));
+        mvc.perform(post(url).with(user("anna")).with(csrf())).andExpect(status().isNoContent());
+        var first = db.queryForObject("select read_at from notifications", LocalDateTime.class);
+        assertThat(first).isNotNull();
+        mvc.perform(post(url).with(user("anna")).with(csrf())).andExpect(status().isNoContent());
+        assertThat(db.queryForObject("select read_at from notifications", LocalDateTime.class)).isEqualTo(first);
+        mvc.perform(get("/notifications").with(user("anna"))).andExpect(jsonPath("$[0].read").value(true));
+    }
+}

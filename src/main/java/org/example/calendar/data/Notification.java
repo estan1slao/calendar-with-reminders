@@ -49,4 +49,11 @@ public class Notification {
     public LocalDateTime getCreatedAt() { return createdAt; }
     /** Прочитано ли сообщение. */
     public boolean isRead() { return readAt != null; }
+
+    /** Сохраняет время первого прочтения. */
+    public void markRead(LocalDateTime now) {
+        if (readAt == null) {
+            readAt = now;
+        }
+    }
 }
