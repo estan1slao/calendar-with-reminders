@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Регистрация · Календарь с напоминаниями</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="auth">
+<header class="cover" th:fragment="cover">
+    <div class="brand" th:fragment="brand">
+        <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+            <rect x="1" y="3" width="40" height="40" rx="12" fill="#4a3abf"/>
+            <path d="M10 19h22M15 1v9M27 1v9" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+            <path d="M15 2v7M27 2v7" stroke="#4a3abf" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="28" cy="30" r="6" fill="#ffcf52"/>
+        </svg>
+        <span>Календарь<small>с напоминаниями</small></span>
+    </div>
+    <svg class="cover-art" viewBox="0 0 520 470" fill="none" aria-hidden="true">
+        <ellipse cx="255" cy="236" rx="202" ry="202" fill="#dedbff"/>
+        <ellipse cx="244" cy="399" rx="180" ry="13" fill="#d0cbf7"/>
+        <g stroke="#242349" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+            <path d="M159 139h236l42 221q3 19-17 19H148z" fill="#7666ee"/>
+            <path d="M359 379l50-22 25 18q-4 4-14 4z" fill="#242349"/>
+            <g transform="translate(137 111) skewX(-9)">
+                <rect width="286" height="268" rx="19" fill="#fff"/>
+                <path d="M0 68V19Q0 0 19 0h248q19 0 19 19v49z" fill="#5745d5"/>
+                <path d="M50 17v-30a10 10 0 0 1 20 0v30a10 10 0 0 1-20 0zm156 0v-30a10 10 0 0 1 20 0v30a10 10 0 0 1-20 0z" fill="#ffcf52"/>
+                <path d="M36 116h216M36 168h216M36 220h216" stroke="#d7d4ee" stroke-width="24" stroke-dasharray="2 49"/>
+                <circle cx="139" cy="168" r="27" fill="#ffcf52"/>
+                <path d="m128 169 8 8 15-19" stroke-width="6"/>
+            </g>
+            <g transform="translate(390 271) rotate(16)">
+                <circle cy="-54" r="12" fill="#efaa32"/>
+                <circle cy="40" r="18" fill="#efaa32"/>
+                <path d="M-50 13q10-6 10-24a40 40 0 0 1 80 0q0 18 10 24c17 10 13 27-4 27h-92c-17 0-21-17-4-27z" fill="#ffcf52"/>
+                <path d="M-25-10q0-16 13-22" stroke="#fff7d9" stroke-width="7"/>
+                <path d="M57-43q13 13 14 31m-6-44q18 17 20 39M-57-43q-13 13-14 31"/>
+            </g>
+            <path d="M79 83v30m-15-15h30M436 378v26m-13-13h26M56 268v16m-8-8h16" stroke="#6551d9"/>
+            <path d="M354 21q4 28 27 30-23 4-27 30-3-26-26-30 23-2 26-30z" fill="#ffcf52"/>
+        </g>
+    </svg>
+</header>
+<main class="auth-main">
+    <form class="auth-form" method="post" th:action="@{/register}" th:object="${form}">
+        <h1>Регистрация</h1>
+        <p class="notice error" role="alert" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+        <div class="field">
+            <label for="login">Логин</label>
+            <input th:field="*{login}" type="text" autocomplete="username" required minlength="3" maxlength="32"
+                   aria-describedby="login-hint login-error" th:attr="aria-invalid=${#fields.hasErrors('login')}">
+            <small id="login-hint">От 3 до 32 символов. Подойдут буквы, цифры, точка, дефис и нижнее подчёркивание.</small>
+            <small id="login-error" class="error" th:errors="*{login}"></small>
+        </div>
+        <div class="field">
+            <label for="email">Электронная почта</label>
+            <input th:field="*{email}" type="email" autocomplete="email" required maxlength="254"
+                   aria-describedby="email-error" th:attr="aria-invalid=${#fields.hasErrors('email')}">
+            <small id="email-error" class="error" th:errors="*{email}"></small>
+        </div>
+        <div class="field">
+            <label for="password">Пароль</label>
+            <input id="password" name="password" type="password" autocomplete="new-password" required
+                   minlength="8" maxlength="72" aria-describedby="password-hint password-error"
+                   th:attr="aria-invalid=${#fields.hasErrors('password')}">
+            <small id="password-hint">Не менее 8 символов и не более 72 байт.</small>
+            <small id="password-error" class="error" th:errors="*{password}"></small>
+        </div>
+        <button type="submit">Зарегистрироваться</button>
+        <p class="auth-switch">Уже есть аккаунт? <a th:href="@{/login}">Войти</a></p>
+    </form>
+</main>
+</body>
+</html>
