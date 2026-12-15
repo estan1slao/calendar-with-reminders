@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${monthTitle} · Календарь с напоминаниями|">Календарь с напоминаниями</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="stylesheet" th:href="@{/calendar.css}">
+    <link rel="stylesheet" th:href="@{/event.css}">
+</head>
+<body>
+<header class="site-header" th:fragment="header">
+    <div class="container header-row">
+        <a th:href="@{/}" aria-label="На главную" class="home-link">
+            <span th:replace="~{register :: brand}"></span>
+        </a>
+        <div class="inbox" th:attr="data-token=${_csrf.token},data-header=${_csrf.headerName},data-url=@{/notifications}">
+            <button type="button" class="subtle" id="inbox-button" aria-expanded="false" aria-controls="panel">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 10a7 7 0 0 1 14 0q0 5 2 7H3q2-2 2-7m5 10q2 2 4 0M12 1v2"/>
+                </svg>
+                Уведомления <span id="unread" hidden></span>
+            </button>
+            <section id="panel" aria-label="Уведомления" hidden>
+                <h2>Уведомления</h2>
+                <div id="messages">Загрузка…</div>
+            </section>
+            <div aria-live="polite" role="status"><p id="toast" hidden></p></div>
+        </div>
+        <script defer th:src="@{/notifications.js}"></script>
+        <span class="account" th:text="${login}"></span>
+        <form method="post" th:action="@{/logout}">
+            <button type="submit" class="subtle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M11 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6m5-14 5 5-5 5M9 12h12"/>
+                </svg>
+                Выйти
+            </button>
+        </form>
+    </div>
+</header>
+<main class="container planner">
+    <section class="month" aria-labelledby="month-title">
+        <div class="month-bar">
+            <h1 id="month-title" th:text="${monthTitle}"></h1>
+            <nav aria-label="Переход по календарю">
+                <a class="subtle" th:href="@{/}">Сегодня</a>
+                <a class="subtle arrow" th:if="${previous.year > 0}" th:href="@{/(date=${previous.toString()})}" aria-label="Предыдущий месяц">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="m12 5-5 5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </a>
+                <a class="subtle arrow" th:if="${next.year <= 9999}" th:href="@{/(date=${next.toString()})}" aria-label="Следующий месяц">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="m8 5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </a>
+            </nav>
+        </div>
+        <table class="month-grid" aria-labelledby="month-title">
+            <thead>
+            <tr>
+                <th scope="col">Пн</th><th scope="col">Вт</th><th scope="col">Ср</th><th scope="col">Чт</th>
+                <th scope="col">Пт</th><th scope="col">Сб</th><th scope="col">Вс</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="week : ${weeks}">
+                <td th:each="day : ${week}" th:classappend="${day.month != selected.month} ? 'outside'"
+                    th:with="count=${counts != null ? counts[day] : null}">
+                    <a th:if="${day.year > 0 and day.year <= 9999}" th:href="@{/(date=${day.toString()})}" th:classappend="${day == selected} ? 'selected'"
+                       th:attr="aria-current=${day == today} ? 'date'"
+                       th:aria-label="${#temporals.format(day, 'dd.MM.yyyy') + (day == selected ? ', выбрано' : '') + (count != null ? ', событий ' + count : '')}">
+                        <span class="day-number" th:text="${day.dayOfMonth}"></span>
+                        <span class="count" th:if="${count != null and count > 0}" th:text="${count}"></span>
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+    <section class="agenda" aria-labelledby="day-title">
+        <h2 id="day-title" th:text="${dayTitle}"></h2>
+        <a class="button" th:href="@{/events/new(date=${selected.toString()})}">＋ Добавить событие</a>
+        <article class="event-card" th:each="event : ${events}">
+            <time th:text="${#temporals.format(event.startsAt, 'HH:mm') + (event.endsAt == null ? '' : ' — ' + #temporals.format(event.endsAt, 'HH:mm'))}"></time>
+            <h3 th:text="${event.title}"></h3>
+            <p th:if="${!#strings.isEmpty(event.description)}" th:text="${event.description}"></p>
+            <div class="actions">
+                <a th:href="@{/events/{id}/edit(id=${event.id})}">Изменить</a>
+                <form method="post" th:action="@{/events/{id}/delete(id=${event.id})}"
+                      onsubmit="return confirm('Удалить событие? Вернуть его будет нельзя.')">
+                    <button class="remove" type="submit">Удалить</button>
+                </form>
+            </div>
+        </article>
+        <div class="empty-day" th:if="${events.isEmpty()}">
+            <svg width="180" height="146" viewBox="0 0 180 146" fill="none" aria-hidden="true">
+                <circle cx="90" cy="72" r="67" fill="#e1defe"/>
+                <ellipse cx="92" cy="124" rx="64" ry="6" fill="#c6c1ee"/>
+                <g stroke="#29234f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+                    <path d="M19 54q37-15 71 1 32-16 71-1v63q-35-10-71 4-36-14-71-4z" fill="#6654dc"/>
+                    <path d="M25 42q38-12 65 8 27-20 65-8v67q-37-11-65 8-28-19-65-8z" fill="#fff"/>
+                    <path d="M90 50v67"/>
+                    <path d="M39 59q20-4 36 4m-36 11q20-4 36 4M39 89q13-3 23 0" stroke="#cbc6ee" stroke-width="4"/>
+                    <path d="M120 37v31l9-8 9 6V36q-9-1-18 1z" fill="#ffcf52"/>
+                    <path d="M53 6q0 12 12 14-12 1-12 14-2-13-13-14Q51 18 53 6z" fill="#ffcf52"/>
+                    <path d="M146 12v13m-6-7h12M9 82h8m-4-4v8" stroke="#6654dc"/>
+                </g>
+            </svg>
+            <p>Событий нет</p>
+        </div>
+    </section>
+</main>
+</body>
+</html>

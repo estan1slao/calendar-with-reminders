@@ -1,0 +1,48 @@
+.event-editor { max-width: 42rem; padding-block: clamp(1.75rem, 4vw, 3.5rem); }
+.event-form { display: grid; gap: 1.5rem; margin-top: 2rem; }
+.event-form textarea { resize: vertical; }
+.event-form label span { color: var(--muted); font-weight: 400; margin-left: .4rem; }
+.schedule {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 1fr;
+    gap: .75rem 1rem;
+    align-items: start;
+    padding: 1.25rem;
+    border-radius: 1rem;
+    background: #f5f4ff;
+}
+.schedule p { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; }
+.schedule .time-zone { display: flex; align-items: center; gap: .5rem; color: var(--accent); }
+.form-actions, .event-card .actions { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; }
+.form-actions button { padding-inline: 1.75rem; }
+
+.agenda > .button { margin-top: 1.25rem; width: 100%; }
+.event-card {
+    padding: 1rem 1.2rem;
+    margin-top: 1rem;
+    background: white;
+    border-radius: 1rem;
+    overflow-wrap: anywhere;
+}
+.event-card time {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    font-size: .95rem;
+    font-weight: 600;
+}
+.event-card time::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--sun); }
+.event-card h3 { margin-top: .5rem; line-height: 1.3; letter-spacing: -.015em; }
+.event-card p { color: var(--muted); white-space: pre-wrap; font-size: .95rem; margin-top: .35rem; }
+.event-card .actions { margin-top: 1rem; font-size: .9rem; font-weight: 600; }
+
+@media (max-width: 600px) {
+    .schedule { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 1rem; gap: .75rem; }
+    .schedule .field:first-child { grid-column: 1 / -1; }
+    .schedule input { padding-inline: .5rem; }
+    .form-actions > * { flex: 1; }
+}
+.event-card .remove { background: transparent; padding: .3rem; color: var(--error); }
+.event-card .remove:hover { background: #fff0f4; }

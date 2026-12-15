@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ошибка · Календарь</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="auth">
+<header th:replace="~{register :: cover}"></header>
+<main class="auth-main">
+    <div class="auth-form" th:switch="${status}">
+        <h1 th:case="400">Проверьте данные запроса</h1>
+        <h1 th:case="403">Нет доступа. Обновите страницу и войдите снова</h1>
+        <h1 th:case="404">Страница не найдена</h1>
+        <h1 th:case="*">Не удалось выполнить запрос. Попробуйте позже</h1>
+        <a class="button" th:href="@{/}">В календарь</a>
+    </div>
+</main>
+</body>
+</html>
